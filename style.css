@@ -169,8 +169,11 @@
         left: 12px;
         right: 12px;
         width: auto;
-        top: auto;
-        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-        max-height: 55vh;
+        /* Bottom-anchoring (top:auto + bottom:X) lands the fixed panel exactly one
+           viewport above the screen on mobile — anchor to the top under ST's top bar,
+           the way SillyTavern's own drawers do. */
+        top: calc(var(--topBarBlockSize, 40px) + 8px);
+        bottom: auto;
+        max-height: calc(100dvh - var(--topBarBlockSize, 40px) - 16px);
     }
 }
