@@ -6,7 +6,8 @@
     right: 12px;
     width: min(430px, calc(100vw - 24px));
     max-height: min(72vh, 660px);
-    z-index: 4000;
+    /* Above SillyTavern's mobile drawer backdrop (z-index 4100) */
+    z-index: 4200;
     display: flex;
     flex-direction: column;
     background-color: var(--SmartThemeBlurTintColor);
@@ -14,6 +15,7 @@
     border: 1px solid var(--SmartThemeBorderColor);
     border-radius: 10px;
     box-shadow: 0 4px 24px var(--SmartThemeShadowColor);
+    -webkit-backdrop-filter: blur(var(--SmartThemeBlurStrength));
     backdrop-filter: blur(var(--SmartThemeBlurStrength));
     font-size: calc(var(--fontScale) * 14px);
     overflow: hidden;
@@ -168,7 +170,7 @@
         right: 12px;
         width: auto;
         top: auto;
-        bottom: 12px;
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
         max-height: 55vh;
     }
 }

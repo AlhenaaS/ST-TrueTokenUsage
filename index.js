@@ -566,6 +566,12 @@ function updatePanel() {
 function showPanel() {
     panelVisible = true;
     document.getElementById('trueTokenUsagePanel')?.classList.remove('hidden');
+    // Close any open top-bar drawer (e.g. the extensions menu) — on mobile its
+    // full-screen backdrop (z-index 4100) would otherwise bury the panel.
+    const openDrawers = $('.openDrawer').not('.pinnedOpen');
+    if (openDrawers.length) {
+        openDrawers.toggleClass('closedDrawer openDrawer');
+    }
 }
 
 function hidePanel() {
