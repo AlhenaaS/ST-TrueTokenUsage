@@ -242,7 +242,7 @@ function wrapResponse(response, meta) {
         }
     };
 
-    const finalize = () => {
+    const finalize = async () => {
         // Flush the remaining buffer (non-SSE JSON bodies, missing trailing newline)
         const rest = buffer.trim();
         buffer = '';
@@ -253,6 +253,25 @@ function wrapResponse(response, meta) {
                 seenUsage = true;
             } catch {
                 // ignore
+            }
+        }
+
+        // The ST server strips usageMetadata from non-streamed native Google responses
+        // before they reach the browser. The ttu-gemini4-thinking server plugin taps the
+        // raw backend response — recover the usage from it when it is installed.
+        if (!seenUsage && !meta.stream && meta.requestAt && meta.model
+            && (meta.source === 'makersuite' || meta.source === 'vertexai')) {
+            try {
+                const pluginResponse = await fetch(`/api/plugins/ttu-gemini4-thinking/usage?model=${encodeURIComponent(meta.model)}&after=${meta.requestAt}`);
+                if (pluginResponse.ok) {
+                    const data = await pluginResponse.json();
+                    if (data?.usage && data.completedAt >= meta.requestAt - 5000) {
+                        usage = mergeUsage(usage, data.usage);
+                        seenUsage = true;
+                    }
+                }
+            } catch {
+                // Plugin not installed — nothing to recover
             }
         }
 
@@ -275,14 +294,14 @@ function wrapResponse(response, meta) {
             try {
                 const { done, value } = await reader.read();
                 if (done) {
-                    finalize();
+                    await finalize();
                     controller.close();
                     return;
                 }
                 feed(decoder.decode(value, { stream: true }));
                 controller.enqueue(value);
             } catch (error) {
-                finalize();
+                await finalize();
                 controller.error(error);
             }
         },

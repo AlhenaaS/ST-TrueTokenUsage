@@ -36,6 +36,8 @@ The companion server plugin injects it without touching any core file:
 - Plugin: **[ttu-gemini4-thinking](https://github.com/AlhenaaS/ttu-gemini4-thinking)** — install per its README
 - Then enable **"Send thinking settings to server plugin (Google)"** in this extension's settings. The checkbox off = the plugin deliberately skips injection for that model.
 
+The plugin also **taps non-stream Google responses** — the ST server strips `usageMetadata` from them before the browser sees it, and the extension recovers the numbers from the plugin (see the plugin's README).
+
 ## Settings
 
 | Setting | Description |
@@ -55,7 +57,7 @@ The companion server plugin injects it without touching any core file:
 ## Notes
 
 - Numbers come from the API response, not local estimates. Depending on the backend, thinking tokens are either reported as a separate **Thoughts** field or lumped into **Content** — the delta vs the ST badge hints how much was hidden.
-- Works best with streamed requests. Non-streamed Google responses lose usage on the server side.
+- Streamed requests carry usage natively. Non-streamed native Google responses are stripped of `usageMetadata` by the ST server — the companion plugin taps the raw backend response and the extension recovers the numbers; without the plugin those rows stay empty.
 - Badge replacement applies only to fresh replies.
 
 ---
