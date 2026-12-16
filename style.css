@@ -208,20 +208,26 @@
     opacity: 0.7;
 }
 
+/* History gets its own scroll so a long log never stretches the panel */
+#ttu-history {
+    max-height: 30vh;
+    overflow-y: auto;
+}
+
 @media (max-width: 800px) {
     .ttu-pill {
         display: flex;
+        top: var(--ttu-top-offset, calc(var(--topBarBlockSize, 40px) + 6px));
     }
 
     .ttu-panel {
-        left: 12px;
-        right: 12px;
+        /* Full-bleed sheet under whatever sits above the chat */
+        left: 0;
+        right: 0;
         width: auto;
-        /* Bottom-anchoring (top:auto + bottom:X) lands the fixed panel exactly one
-           viewport above the screen on mobile — anchor to the top under ST's top bar,
-           the way SillyTavern's own drawers do. */
-        top: calc(var(--topBarBlockSize, 40px) + 8px);
+        border-radius: 0;
+        top: var(--ttu-top-offset, calc(var(--topBarBlockSize, 40px) + 8px));
         bottom: auto;
-        max-height: calc(100dvh - var(--topBarBlockSize, 40px) - 16px);
+        max-height: calc(100dvh - var(--ttu-top-offset, calc(var(--topBarBlockSize, 40px) + 8px)));
     }
 }

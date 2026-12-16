@@ -39,6 +39,7 @@
     "Auto-open panel after generation": "Автоматически открывать панель после генерации",
     "Track background requests (quiet/impersonate)": "Учитывать фоновые запросы (quiet/impersonate)",
     "Show input tokens (Prompt, Total)": "Показывать входные токены (Prompt, Total)",
+    "Mobile pill (compact bar under the top bar)": "Мобильная пилюля (компактная полоска под топ-баром)",
     "History size": "Размер истории",
     "Endpoint patterns (one per line)": "Паттерны эндпоинтов (по одному на строку)",
     "Request usage in streams (include_usage)": "Запрашивать usage в стриме (include_usage)",
