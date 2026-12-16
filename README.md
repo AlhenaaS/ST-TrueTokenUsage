@@ -14,7 +14,7 @@ This extension sniffs the API responses SillyTavern already makes, parses the us
 
 - 📊 **Floating panel** — last request + history: Prompt (with cached-token split for Gemini/Claude), Content, Thoughts, Total, ST badge estimate, request time and tok/s speed
 - 🔖 **Message badge override** — off / content only / content + thoughts
-- 📱 **Mobile pill (optional)** — an opt-in compact bar above the chat shows the last request's numbers; tap to expand the full-width panel
+- 📱 **Pill (optional)** — an opt-in compact stats bar: floats above the chat on narrow screens and/or embeds as a chip at the right end of the Chat Top Bar extension bar on desktop; tap to expand the full-width panel
 - 🩺 **Diagnostics** — which usage fields the backend actually sent, whether thought summaries arrived in the stream (with hints on what's wrong when Thoughts shows `—` or `0`)
 - 💉 **`stream_options.include_usage` injection** — OpenAI-compatible backends omit the usage chunk in streams unless asked; ST never asks. The extension adds it automatically for the sources you list
 - 🧠 **`extra_body.google.thinking_config` mapping** — ST drops *Reasoning Effort* / *Request model reasoning* for Gemini on the Custom source, so gateways like LiteLLM never see them. When enabled, the extension maps both into `extra_body.google.thinking_config` (skipped if the connection profile defines its own `extra_body`)
@@ -45,10 +45,11 @@ The plugin also **taps non-stream Google responses** — the ST server strips `u
 |---|---|
 | Enabled | Master switch |
 | Message badge replacement | Replace the per-message token badge with API values: off / content / content + thoughts |
-| Auto-open panel after generation | Opens the panel on each fresh reply |
+| After each generation | What happens on each fresh reply: do nothing / highlight the pill / open the panel |
 | Track background requests (quiet/impersonate) | Record requests not tied to a visible message |
 | Show input tokens (Prompt, Total) | Hide the input breakdown if you only care about output |
 | Mobile pill (compact bar under the top bar) | Show the opt-in compact stats bar above the chat on narrow screens |
+| Pill in the top bar (Chat Top Bar, desktop) | Embed the compact stats chip into the Chat Top Bar extension bar on wide screens |
 | History size | How many past requests to keep in the panel |
 | Endpoint patterns | Which API endpoints to sniff (one per line) |
 | Request usage in streams (include_usage) | Inject `stream_options.include_usage` for OpenAI-compatible streams |
@@ -60,7 +61,8 @@ The plugin also **taps non-stream Google responses** — the ST server strips `u
 
 - Numbers come from the API response, not local estimates. Depending on the backend, thinking tokens are either reported as a separate **Thoughts** field or lumped into **Content** — the delta vs the ST badge hints how much was hidden.
 - Streamed requests carry usage natively. Non-streamed native Google responses are stripped of `usageMetadata` by the ST server — the companion plugin taps the raw backend response and the extension recovers the numbers; without the plugin those rows stay empty.
-- On narrow screens (≤ 800px) the optional pill (enable **Mobile pill** in settings) sits above the chat; tap it to expand the full-width panel, ✕ collapses it back. The history list scrolls inside the panel.
+- The optional pill: on narrow screens (≤ 800px) it floats above the chat (enable **Mobile pill**); on wide screens it embeds as a chip at the right end of the Chat Top Bar extension's bar (enable **Pill in the top bar**, requires that extension). Tap either to expand the full-width panel, ✕ collapses it back. The history list scrolls inside the panel.
+- **After each generation** picks what a fresh reply does: nothing, a brief pulse of the visible pill/chip, or opening the panel (the old auto-open).
 - Badge replacement applies only to fresh replies.
 
 ---

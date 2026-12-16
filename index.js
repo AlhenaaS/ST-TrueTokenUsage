@@ -45,7 +45,7 @@ const SOURCE_LABELS = {
 const defaultSettings = () => ({
     enabled: true,
     badgeMode: BADGE_OFF,
-    autoOpen: false,
+    afterGen: 'nothing',
     includeBackground: false,
     historySize: 20,
     endpoints: [...DEFAULT_ENDPOINTS],
@@ -55,6 +55,7 @@ const defaultSettings = () => ({
     serverThinking: true,
     showInput: true,
     showPill: false,
+    pillTopBar: false,
     history: [],
 });
 
@@ -63,6 +64,12 @@ for (const [key, value] of Object.entries(defaultSettings())) {
     if (settings[key] === undefined) {
         settings[key] = value;
     }
+}
+// Migrate the legacy auto-open checkbox (≤ v1.0.8) to the three-state
+// after-generation selector.
+if (settings.autoOpen !== undefined) {
+    settings.afterGen = settings.autoOpen ? 'open' : 'nothing';
+    delete settings.autoOpen;
 }
 
 const tr = (text) => translate(text);
@@ -378,8 +385,8 @@ function finalizeRecord(record) {
         lastRecord = record;
     }
     updatePanel();
-    if (settings.autoOpen && !record.background) {
-        showPanel();
+    if (!record.background) {
+        applyAfterGeneration();
     }
 }
 
@@ -566,15 +573,12 @@ function updatePanel() {
 }
 
 /**
- * Refreshes the compact mobile pill above the chat with the last request's numbers.
+ * Compact one-line stats shared by the mobile pill and the top-bar chip.
  */
-function updatePill() {
-    const stats = document.getElementById('ttu-pill-stats');
-    if (!stats) return;
+function buildPillStats() {
     const usage = lastRecord?.usage;
     if (!usage) {
-        stats.textContent = '— —';
-        return;
+        return '— —';
     }
     const parts = [];
     if (settings.showInput !== false && usage.prompt != null) {
@@ -586,7 +590,22 @@ function updatePill() {
     if (speed) {
         parts.push(`${speed.split(' ')[0]}t/s`);
     }
-    stats.textContent = parts.join(' ');
+    return parts.join(' ');
+}
+
+/**
+ * Refreshes the compact mobile pill above the chat and the top-bar chip with
+ * the last request's numbers.
+ */
+function updatePill() {
+    const stats = document.getElementById('ttu-pill-stats');
+    if (stats) {
+        stats.textContent = buildPillStats();
+    }
+    const chip = document.getElementById('ttu-bar-chip');
+    if (chip) {
+        chip.textContent = buildPillStats();
+    }
 }
 
 function buildPill() {
@@ -600,6 +619,32 @@ function buildPill() {
     `);
     pill.on('click', () => showPanel());
     $('body').append(pill);
+}
+
+/**
+ * Embeds the compact stats chip into the Chat Top Bar extension's bar (right
+ * end). That extension loads first (loading_order 100 < ours), so the bar is
+ * usually there already; a few delayed retries cover odd load orders without
+ * polling forever.
+ */
+function buildBarChip(attempt = 0) {
+    const bar = document.getElementById('extensionTopBar');
+    if (!bar) {
+        // No bar = the Chat Top Bar extension is not installed or disabled.
+        if (attempt < 10) {
+            setTimeout(() => buildBarChip(attempt + 1), 500);
+        }
+        return;
+    }
+    if (document.getElementById('ttu-bar-chip')) return;
+    const chip = document.createElement('div');
+    chip.id = 'ttu-bar-chip';
+    chip.className = 'ttu-bar-chip';
+    chip.title = tr('True Token Usage');
+    chip.textContent = '— —';
+    chip.addEventListener('click', () => showPanel());
+    bar.appendChild(chip);
+    refreshPillVisibility();
 }
 
 function showPanel() {
@@ -622,12 +667,49 @@ function hidePanel() {
 }
 
 /**
- * The pill is opt-in (settings.showPill) and hidden while the full panel is open.
+ * The floating pill is opt-in (settings.showPill) and shown on narrow screens
+ * only (CSS media); the top-bar chip is opt-in (settings.pillTopBar) and shown
+ * on wide screens only. Both hide while the full panel is open.
  */
 function refreshPillVisibility() {
     const pill = document.getElementById('ttu-pill');
-    if (!pill) return;
-    pill.classList.toggle('hidden', !settings.showPill || panelVisible);
+    if (pill) {
+        pill.classList.toggle('hidden', !settings.showPill || panelVisible);
+    }
+    const chip = document.getElementById('ttu-bar-chip');
+    if (chip) {
+        chip.classList.toggle('hidden', !settings.pillTopBar || panelVisible);
+    }
+}
+
+const PULSE_MS = 1200;
+let pulseTimer = null;
+
+/**
+ * Briefly highlights whichever pill/chip is visible to signal fresh data
+ * without expanding the panel.
+ */
+function pulsePill() {
+    const target = document.querySelector('.ttu-pill:not(.hidden), .ttu-bar-chip:not(.hidden)');
+    if (!target) return;
+    target.classList.remove('ttu-fresh');
+    // Restart the CSS animation even on back-to-back generations.
+    void target.offsetWidth;
+    target.classList.add('ttu-fresh');
+    clearTimeout(pulseTimer);
+    pulseTimer = setTimeout(() => target.classList.remove('ttu-fresh'), PULSE_MS);
+}
+
+/**
+ * Runs the selected after-generation action: highlight the pill/chip or open
+ * the full panel.
+ */
+function applyAfterGeneration() {
+    if (settings.afterGen === 'open') {
+        showPanel();
+    } else if (settings.afterGen === 'pulse') {
+        pulsePill();
+    }
 }
 
 /**
@@ -733,10 +815,14 @@ function addSettingsDrawer() {
                             <option value="${BADGE_TOTAL}" ${settings.badgeMode === BADGE_TOTAL ? 'selected' : ''}>${esc(tr('Content + thoughts'))}</option>
                         </select>
                     </div>
-                    <label class="checkbox_label">
-                        <input id="ttu-auto-open" type="checkbox" ${settings.autoOpen ? 'checked' : ''}/>
-                        <span>${esc(tr('Auto-open panel after generation'))}</span>
-                    </label>
+                    <div class="ttu-setting">
+                        <label for="ttu-after-gen">${esc(tr('After each generation'))}</label>
+                        <select id="ttu-after-gen" class="text_pole">
+                            <option value="nothing" ${settings.afterGen === 'nothing' ? 'selected' : ''}>${esc(tr('Do nothing'))}</option>
+                            <option value="pulse" ${settings.afterGen === 'pulse' ? 'selected' : ''}>${esc(tr('Highlight the pill'))}</option>
+                            <option value="open" ${settings.afterGen === 'open' ? 'selected' : ''}>${esc(tr('Open the panel'))}</option>
+                        </select>
+                    </div>
                     <label class="checkbox_label">
                         <input id="ttu-show-input" type="checkbox" ${settings.showInput !== false ? 'checked' : ''}/>
                         <span>${esc(tr('Show input tokens (Prompt, Total)'))}</span>
@@ -745,6 +831,11 @@ function addSettingsDrawer() {
                         <input id="ttu-show-pill" type="checkbox" ${settings.showPill ? 'checked' : ''}/>
                         <span>${esc(tr('Mobile pill (compact bar under the top bar)'))}</span>
                     </label>
+                    <label class="checkbox_label">
+                        <input id="ttu-pill-top-bar" type="checkbox" ${settings.pillTopBar ? 'checked' : ''}/>
+                        <span>${esc(tr('Pill in the top bar (Chat Top Bar, desktop)'))}</span>
+                    </label>
+                    <div class="ttu-hint">${esc(tr('Embeds the compact stats chip at the right end of the Chat Top Bar extension bar on wide screens. Requires that extension. With "Highlight the pill" selected, fresh data pulses the chip or pill instead of opening the panel.'))}</div>
                     <label class="checkbox_label">
                         <input id="ttu-background" type="checkbox" ${settings.includeBackground ? 'checked' : ''}/>
                         <span>${esc(tr('Track background requests (quiet/impersonate)'))}</span>
@@ -790,8 +881,8 @@ function addSettingsDrawer() {
         settings.badgeMode = String($(this).val());
         saveSettingsDebounced();
     });
-    html.find('#ttu-auto-open').on('change', function () {
-        settings.autoOpen = Boolean($(this).prop('checked'));
+    html.find('#ttu-after-gen').on('change', function () {
+        settings.afterGen = String($(this).val());
         saveSettingsDebounced();
     });
     html.find('#ttu-show-input').on('change', function () {
@@ -801,6 +892,11 @@ function addSettingsDrawer() {
     });
     html.find('#ttu-show-pill').on('change', function () {
         settings.showPill = Boolean($(this).prop('checked'));
+        saveSettingsDebounced();
+        refreshPillVisibility();
+    });
+    html.find('#ttu-pill-top-bar').on('change', function () {
+        settings.pillTopBar = Boolean($(this).prop('checked'));
         saveSettingsDebounced();
         refreshPillVisibility();
     });
@@ -850,6 +946,7 @@ function addSettingsDrawer() {
 jQuery(() => {
     buildPanel();
     buildPill();
+    buildBarChip();
     addMenuButton();
     addSettingsDrawer();
     refreshPillVisibility();

@@ -211,6 +211,50 @@
     opacity: 0.7;
 }
 
+/* Compact chip embedded into the Chat Top Bar extension's bar — desktop only
+   (the floating pill covers narrow screens) */
+.ttu-bar-chip {
+    display: none;
+    align-items: center;
+    margin-left: auto;
+    padding: 0.1rem 0.6rem;
+    border: 1px solid var(--SmartThemeBorderColor);
+    border-radius: 999px;
+    background-color: var(--SmartThemeBlurTintColor);
+    color: var(--SmartThemeBodyColor);
+    font-size: calc(var(--fontScale) * 12px);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.15s ease;
+}
+
+.ttu-bar-chip:hover {
+    border-color: var(--SmartThemeEmColor);
+}
+
+.ttu-bar-chip.hidden {
+    display: none !important;
+}
+
+@media (min-width: 801px) {
+    .ttu-bar-chip:not(.hidden) {
+        display: inline-flex;
+    }
+}
+
+/* Fresh-data highlight for the "Highlight the pill" after-generation mode */
+@keyframes ttu-fresh-pulse {
+    0% { box-shadow: 0 0 0 0 var(--SmartThemeEmColor); }
+    100% { box-shadow: 0 0 0 6px transparent; }
+}
+
+.ttu-fresh {
+    animation: ttu-fresh-pulse 0.6s ease-out 2;
+    border-color: var(--SmartThemeEmColor);
+}
+
 /* History gets its own scroll so a long log never stretches the panel */
 #ttu-history {
     max-height: 30vh;

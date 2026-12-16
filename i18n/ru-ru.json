@@ -36,7 +36,6 @@
     "Off": "Выкл",
     "Content only": "Только контент",
     "Content + thoughts": "Контент + мысли",
-    "Auto-open panel after generation": "Автоматически открывать панель после генерации",
     "Track background requests (quiet/impersonate)": "Учитывать фоновые запросы (quiet/impersonate)",
     "Show input tokens (Prompt, Total)": "Показывать входные токены (Prompt, Total)",
     "Mobile pill (compact bar under the top bar)": "Мобильная пилюля (компактная полоска под топ-баром)",
@@ -49,5 +48,11 @@
     "For the native Google sources the thinking config is built server-side, where UI extensions cannot reach. Install the bundled server plugin (plugins/ttu-gemini4-thinking, enableServerPlugins: true) and the extension will feed it the preset reasoning settings per request.": "Для нативных Google-источников thinkingConfig строится на сервере — UI-расширениям туда не добраться. Установи серверный плагин (plugins/ttu-gemini4-thinking, enableServerPlugins: true), и расширение будет передавать ему настройки ризонинга из пресета на каждый запрос.",
     "ST drops Reasoning Effort and Request model reasoning for Gemini on the Custom source, so gateways like LiteLLM never see them. When enabled, the extension maps them into extra_body.google.thinking_config automatically (skipped if the profile defines its own extra_body).": "ST теряет Reasoning Effort и Request model reasoning для Gemini на Custom-источнике — шлюзы вроде LiteLLM их не видят. Когда включено, расширение само маппит их в extra_body.google.thinking_config (пропускается, если профиль задаёт свой extra_body).",
     "OpenAI-compatible backends omit the usage chunk in streams unless stream_options.include_usage is requested. The extension adds it to matching requests automatically.": "OpenAI-совместимые бэкенды не присылают usage-чанк в стриме, пока не попросить stream_options.include_usage. Расширение добавляет это к подходящим запросам автоматически.",
-    "Works best with streamed requests. Non-streamed Google responses lose usage on the server side. The badge replacement only applies to fresh replies.": "Лучше всего работает со стримом. В запросах без стрима сервер теряет usage для Google. Замена бейджа применяется только к свежим ответам."
+    "Works best with streamed requests. Non-streamed Google responses lose usage on the server side. The badge replacement only applies to fresh replies.": "Лучше всего работает со стримом. В запросах без стрима сервер теряет usage для Google. Замена бейджа применяется только к свежим ответам.",
+    "After each generation": "После каждой генерации",
+    "Do nothing": "Ничего не делать",
+    "Highlight the pill": "Подсветить пилюлю",
+    "Open the panel": "Открыть панель",
+    "Pill in the top bar (Chat Top Bar, desktop)": "Пилюля в топ-баре (Chat Top Bar, ПК)",
+    "Embeds the compact stats chip at the right end of the Chat Top Bar extension bar on wide screens. Requires that extension. With \"Highlight the pill\" selected, fresh data pulses the chip or pill instead of opening the panel.": "Встраивает компактный чип со статистикой в правый конец бара расширения Chat Top Bar на широких экранах. Требует это расширение. Если выбрано «Подсветить пилюлю», свежие данные мигают чипом/пилюлей вместо открытия панели."
 }
