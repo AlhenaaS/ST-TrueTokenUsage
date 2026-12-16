@@ -1,0 +1,15 @@
+{
+    "display_name": "True Token Usage",
+    "loading_order": 105,
+    "requires": [],
+    "optional": [],
+    "js": "index.js",
+    "css": "style.css",
+    "author": "AlhenaS",
+    "version": "1.0.0",
+    "homePage": "",
+    "i18n": {
+        "ru": "i18n/ru-ru.json",
+        "ru-ru": "i18n/ru-ru.json"
+    }
+}
