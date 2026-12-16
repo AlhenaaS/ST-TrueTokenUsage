@@ -631,16 +631,29 @@ function refreshPillVisibility() {
 }
 
 /**
- * Measures the real top of the chat area (below ST's top bar and any extension /
- * profile bars) and exposes it as --ttu-top-offset, so the pill and panel on
- * narrow screens never overlap whatever sits above the chat.
+ * Measures where the chat content actually starts and exposes it as
+ * --ttu-top-offset, so the pill and panel on narrow screens sit snugly against
+ * the bottom of whatever bars are stacked above the chat (ST's top bar, Chat
+ * Top Bar / connection profile rows, any other extension bars).
  */
 function updateTopOffset() {
     const chat = document.getElementById('chat');
     if (!chat) return;
-    const top = Math.round(chat.getBoundingClientRect().top);
+    const chatTop = chat.getBoundingClientRect().top;
+    // The bars above the chat are #chat's previous siblings in its container —
+    // e.g. Chat Top Bar does sheld.insertBefore(topBar, chat). Hug the bottom
+    // edge of the lowest one instead of the chat top (which may carry margins).
+    let barBottom = 0;
+    let el = chat.previousElementSibling;
+    for (let guard = 0; el && guard < 10; el = el.previousElementSibling, guard++) {
+        const rect = el.getBoundingClientRect();
+        if (rect.height > 0 && rect.bottom > 0 && rect.bottom < window.innerHeight && rect.bottom > barBottom) {
+            barBottom = rect.bottom;
+        }
+    }
+    const top = barBottom > 0 ? barBottom : chatTop;
     if (top > 0) {
-        document.documentElement.style.setProperty('--ttu-top-offset', `${top + 4}px`);
+        document.documentElement.style.setProperty('--ttu-top-offset', `${Math.round(top) + 2}px`);
     }
 }
 
