@@ -814,7 +814,7 @@ jQuery(() => {
     // extensions cannot reach. If the ttu-gemini4-thinking server plugin is installed
     // (plugins/ttu-gemini4-thinking), feed it the preset reasoning settings per request —
     // or, when the toggle is off, explicitly tell it to not inject anything.
-    eventSource.on(event_types.CHAT_COMPLETION_SETTINGS_READY, (generate_data) => {
+    eventSource.on(event_types.CHAT_COMPLETION_SETTINGS_READY, async (generate_data) => {
         try {
             if (!settings.enabled) return;
             const source = String(generate_data?.chat_completion_source ?? '').toLowerCase();
@@ -827,11 +827,13 @@ jQuery(() => {
             } else {
                 body = { model, disabled: true };
             }
-            fetch('/api/plugins/ttu-gemini4-thinking/state', {
+            // ST awaits this handler before sending the request — awaiting the POST
+            // guarantees the plugin has fresh state before the generation reaches it.
+            await fetch('/api/plugins/ttu-gemini4-thinking/state', {
                 method: 'POST',
                 headers: getRequestHeaders(),
                 body: JSON.stringify(body),
-            }).catch(() => { /* plugin not installed — defaults apply */ });
+            });
             log('posted thinking state for', model, body);
         } catch (error) {
             log('server thinking state failed', error);
