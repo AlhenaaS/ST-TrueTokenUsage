@@ -54,6 +54,7 @@ const defaultSettings = () => ({
     thinkingInjection: true,
     serverThinking: true,
     showInput: true,
+    showPill: false,
     history: [],
 });
 
@@ -565,7 +566,7 @@ function updatePanel() {
 }
 
 /**
- * Refreshes the compact mobile pill under the top bar with the last request's numbers.
+ * Refreshes the compact mobile pill above the chat with the last request's numbers.
  */
 function updatePill() {
     const stats = document.getElementById('ttu-pill-stats');
@@ -603,8 +604,9 @@ function buildPill() {
 
 function showPanel() {
     panelVisible = true;
+    updateTopOffset();
     document.getElementById('trueTokenUsagePanel')?.classList.remove('hidden');
-    document.getElementById('ttu-pill')?.classList.add('hidden');
+    refreshPillVisibility();
     // Close any open top-bar drawer (e.g. the extensions menu) — on mobile its
     // full-screen backdrop would otherwise bury the panel.
     const openDrawers = $('.openDrawer').not('.pinnedOpen');
@@ -616,7 +618,30 @@ function showPanel() {
 function hidePanel() {
     panelVisible = false;
     document.getElementById('trueTokenUsagePanel')?.classList.add('hidden');
-    document.getElementById('ttu-pill')?.classList.remove('hidden');
+    refreshPillVisibility();
+}
+
+/**
+ * The pill is opt-in (settings.showPill) and hidden while the full panel is open.
+ */
+function refreshPillVisibility() {
+    const pill = document.getElementById('ttu-pill');
+    if (!pill) return;
+    pill.classList.toggle('hidden', !settings.showPill || panelVisible);
+}
+
+/**
+ * Measures the real top of the chat area (below ST's top bar and any extension /
+ * profile bars) and exposes it as --ttu-top-offset, so the pill and panel on
+ * narrow screens never overlap whatever sits above the chat.
+ */
+function updateTopOffset() {
+    const chat = document.getElementById('chat');
+    if (!chat) return;
+    const top = Math.round(chat.getBoundingClientRect().top);
+    if (top > 0) {
+        document.documentElement.style.setProperty('--ttu-top-offset', `${top + 4}px`);
+    }
 }
 
 function buildPanel() {
@@ -704,6 +729,10 @@ function addSettingsDrawer() {
                         <span>${esc(tr('Show input tokens (Prompt, Total)'))}</span>
                     </label>
                     <label class="checkbox_label">
+                        <input id="ttu-show-pill" type="checkbox" ${settings.showPill ? 'checked' : ''}/>
+                        <span>${esc(tr('Mobile pill (compact bar under the top bar)'))}</span>
+                    </label>
+                    <label class="checkbox_label">
                         <input id="ttu-background" type="checkbox" ${settings.includeBackground ? 'checked' : ''}/>
                         <span>${esc(tr('Track background requests (quiet/impersonate)'))}</span>
                     </label>
@@ -757,6 +786,11 @@ function addSettingsDrawer() {
         saveSettingsDebounced();
         updatePanel();
     });
+    html.find('#ttu-show-pill').on('change', function () {
+        settings.showPill = Boolean($(this).prop('checked'));
+        saveSettingsDebounced();
+        refreshPillVisibility();
+    });
     html.find('#ttu-background').on('change', function () {
         settings.includeBackground = Boolean($(this).prop('checked'));
         saveSettingsDebounced();
@@ -805,6 +839,10 @@ jQuery(() => {
     buildPill();
     addMenuButton();
     addSettingsDrawer();
+    refreshPillVisibility();
+    updateTopOffset();
+    window.addEventListener('resize', updateTopOffset);
+    eventSource.on(event_types.CHAT_LOADED, updateTopOffset);
 
     eventSource.on(event_types.GENERATION_STARTED, (type, params, dryRun) => {
         genContext = {
