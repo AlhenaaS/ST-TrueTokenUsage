@@ -747,6 +747,36 @@ function updateTopOffset() {
     }
 }
 
+let offsetTimer = null;
+
+/**
+ * Throttled re-measure — the observer below can fire in bursts (e.g. during
+ * message streaming), but one measure per tick is plenty.
+ */
+function scheduleTopOffset() {
+    if (offsetTimer) return;
+    offsetTimer = setTimeout(() => {
+        offsetTimer = null;
+        updateTopOffset();
+    }, 200);
+}
+
+/**
+ * ST loads extension scripts with async=true, so the Chat Top Bar's rows may
+ * be inserted after our first measurement — and their visibility toggles even
+ * later (the connection profile row is restored on APP_READY). Watch the bar
+ * stack around #chat and re-measure whenever it changes, plus a few delayed
+ * re-checks to cover the load window.
+ */
+function watchBarStack() {
+    const sheld = document.getElementById('sheld');
+    if (!sheld) return;
+    new MutationObserver(scheduleTopOffset).observe(sheld, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    for (const delay of [300, 1000, 2500]) {
+        setTimeout(updateTopOffset, delay);
+    }
+}
+
 function buildPanel() {
     if (document.getElementById('trueTokenUsagePanel')) return;
 
@@ -959,8 +989,13 @@ jQuery(() => {
     addSettingsDrawer();
     refreshPillVisibility();
     updateTopOffset();
+    watchBarStack();
     window.addEventListener('resize', updateTopOffset);
-    eventSource.on(event_types.CHAT_LOADED, updateTopOffset);
+    for (const eventName of ['CHAT_LOADED', 'CHAT_CHANGED']) {
+        if (event_types[eventName]) {
+            eventSource.on(event_types[eventName], updateTopOffset);
+        }
+    }
 
     eventSource.on(event_types.GENERATION_STARTED, (type, params, dryRun) => {
         genContext = {
