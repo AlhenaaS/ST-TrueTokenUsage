@@ -631,8 +631,12 @@ function buildBarChip(attempt = 0) {
     const bar = document.getElementById('extensionTopBar');
     if (!bar) {
         // No bar = the Chat Top Bar extension is not installed or disabled.
+        // After the retries run out, refreshPillVisibility() lets the floating
+        // pill take over on desktop as a fallback.
         if (attempt < 10) {
             setTimeout(() => buildBarChip(attempt + 1), 500);
+        } else {
+            refreshPillVisibility();
         }
         return;
     }
@@ -669,12 +673,16 @@ function hidePanel() {
 /**
  * The floating pill is opt-in (settings.showPill) and shown on narrow screens
  * only (CSS media); the top-bar chip is opt-in (settings.pillTopBar) and shown
- * on wide screens only. Both hide while the full panel is open.
+ * on wide screens only. Both hide while the full panel is open. When the chip
+ * is requested but the Chat Top Bar extension is missing, the pill takes over
+ * on desktop too (ttu-pill-fallback), floating right under the navigation.
  */
 function refreshPillVisibility() {
     const pill = document.getElementById('ttu-pill');
     if (pill) {
-        pill.classList.toggle('hidden', !settings.showPill || panelVisible);
+        const fallback = settings.pillTopBar && !document.getElementById('ttu-bar-chip');
+        pill.classList.toggle('ttu-pill-fallback', fallback);
+        pill.classList.toggle('hidden', panelVisible || !(settings.showPill || fallback));
     }
     const chip = document.getElementById('ttu-bar-chip');
     if (chip) {
@@ -835,7 +843,7 @@ function addSettingsDrawer() {
                         <input id="ttu-pill-top-bar" type="checkbox" ${settings.pillTopBar ? 'checked' : ''}/>
                         <span>${esc(tr('Pill in the top bar (Chat Top Bar, desktop)'))}</span>
                     </label>
-                    <div class="ttu-hint">${esc(tr('Embeds the compact stats chip at the right end of the Chat Top Bar extension bar on wide screens. Requires that extension. With "Highlight the pill" selected, fresh data pulses the chip or pill instead of opening the panel.'))}</div>
+                    <div class="ttu-hint">${esc(tr('Embeds the compact stats chip at the right end of the Chat Top Bar extension bar on wide screens. Without that extension the pill floats above the chat instead. With "Highlight the pill" selected, fresh data pulses the chip or pill instead of opening the panel.'))}</div>
                     <label class="checkbox_label">
                         <input id="ttu-background" type="checkbox" ${settings.includeBackground ? 'checked' : ''}/>
                         <span>${esc(tr('Track background requests (quiet/impersonate)'))}</span>

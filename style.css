@@ -169,7 +169,9 @@
 /* Compact collapsed bar for narrow screens — hidden on desktop */
 .ttu-pill {
     position: fixed;
-    top: calc(var(--topBarBlockSize, 40px) + 6px);
+    /* Hugs the bottom of the bar stack above the chat (--ttu-top-offset is set
+       from JS; without bars it degenerates to right under ST's navigation) */
+    top: var(--ttu-top-offset, calc(var(--topBarBlockSize, 40px) + 6px));
     left: 12px;
     right: 12px;
     /* FAB-like pill layer: above the panel (2998), below everything of the host */
@@ -241,6 +243,13 @@
 @media (min-width: 801px) {
     .ttu-bar-chip:not(.hidden) {
         display: inline-flex;
+    }
+}
+
+/* No Chat Top Bar to embed into — the pill floats above the chat on desktop too */
+@media (min-width: 801px) {
+    .ttu-pill.ttu-pill-fallback:not(.hidden) {
+        display: flex;
     }
 }
 

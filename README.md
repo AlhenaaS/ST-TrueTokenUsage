@@ -49,7 +49,7 @@ The plugin also **taps non-stream Google responses** — the ST server strips `u
 | Track background requests (quiet/impersonate) | Record requests not tied to a visible message |
 | Show input tokens (Prompt, Total) | Hide the input breakdown if you only care about output |
 | Mobile pill (compact bar under the top bar) | Show the opt-in compact stats bar above the chat on narrow screens |
-| Pill in the top bar (Chat Top Bar, desktop) | Embed the compact stats chip into the Chat Top Bar extension bar on wide screens |
+| Pill in the top bar (Chat Top Bar, desktop) | Embed the compact stats chip into the Chat Top Bar extension bar on wide screens; without that extension the pill floats above the chat |
 | History size | How many past requests to keep in the panel |
 | Endpoint patterns | Which API endpoints to sniff (one per line) |
 | Request usage in streams (include_usage) | Inject `stream_options.include_usage` for OpenAI-compatible streams |
@@ -61,7 +61,7 @@ The plugin also **taps non-stream Google responses** — the ST server strips `u
 
 - Numbers come from the API response, not local estimates. Depending on the backend, thinking tokens are either reported as a separate **Thoughts** field or lumped into **Content** — the delta vs the ST badge hints how much was hidden.
 - Streamed requests carry usage natively. Non-streamed native Google responses are stripped of `usageMetadata` by the ST server — the companion plugin taps the raw backend response and the extension recovers the numbers; without the plugin those rows stay empty.
-- The optional pill: on narrow screens (≤ 800px) it floats above the chat (enable **Mobile pill**); on wide screens it embeds as a chip at the right end of the Chat Top Bar extension's bar (enable **Pill in the top bar**, requires that extension). Tap either to expand the full-width panel, ✕ collapses it back. The history list scrolls inside the panel.
+- The optional pill: on narrow screens (≤ 800px) it floats above the chat (enable **Mobile pill**); on wide screens it embeds as a chip at the right end of the Chat Top Bar extension's bar (enable **Pill in the top bar**; without that extension it floats above the chat instead). Tap either to expand the full-width panel, ✕ collapses it back. The history list scrolls inside the panel.
 - **After each generation** picks what a fresh reply does: nothing, a brief pulse of the visible pill/chip, or opening the panel (the old auto-open).
 - Badge replacement applies only to fresh replies.
 

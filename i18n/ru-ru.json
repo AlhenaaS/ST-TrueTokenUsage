@@ -54,5 +54,5 @@
     "Highlight the pill": "Подсветить пилюлю",
     "Open the panel": "Открыть панель",
     "Pill in the top bar (Chat Top Bar, desktop)": "Пилюля в топ-баре (Chat Top Bar, ПК)",
-    "Embeds the compact stats chip at the right end of the Chat Top Bar extension bar on wide screens. Requires that extension. With \"Highlight the pill\" selected, fresh data pulses the chip or pill instead of opening the panel.": "Встраивает компактный чип со статистикой в правый конец бара расширения Chat Top Bar на широких экранах. Требует это расширение. Если выбрано «Подсветить пилюлю», свежие данные мигают чипом/пилюлей вместо открытия панели."
+    "Embeds the compact stats chip at the right end of the Chat Top Bar extension bar on wide screens. Without that extension the pill floats above the chat instead. With \"Highlight the pill\" selected, fresh data pulses the chip or pill instead of opening the panel.": "Встраивает компактный чип со статистикой в правый конец бара расширения Chat Top Bar на широких экранах. Без него пилюля просто парит над чатом. Если выбрано «Подсветить пилюлю», свежие данные мигают чипом/пилюлей вместо открытия панели."
 }
