@@ -561,13 +561,52 @@ function updatePanel() {
     if (last) last.innerHTML = buildLastCard(lastRecord);
     const history = panel.querySelector('#ttu-history');
     if (history) history.innerHTML = buildHistoryTable();
+    updatePill();
+}
+
+/**
+ * Refreshes the compact mobile pill under the top bar with the last request's numbers.
+ */
+function updatePill() {
+    const stats = document.getElementById('ttu-pill-stats');
+    if (!stats) return;
+    const usage = lastRecord?.usage;
+    if (!usage) {
+        stats.textContent = '— —';
+        return;
+    }
+    const parts = [];
+    if (settings.showInput !== false && usage.prompt != null) {
+        parts.push(`↑${usage.prompt.toLocaleString()}`);
+    }
+    parts.push(`↓${(usage.content ?? 0).toLocaleString()}`);
+    parts.push(`💭${usage.thoughts == null ? '—' : usage.thoughts.toLocaleString()}`);
+    const speed = getSpeedLabel(lastRecord);
+    if (speed) {
+        parts.push(`${speed.split(' ')[0]}t/s`);
+    }
+    stats.textContent = parts.join(' ');
+}
+
+function buildPill() {
+    if (document.getElementById('ttu-pill')) return;
+    const pill = $(`
+        <div id="ttu-pill" class="ttu-pill" title="${esc(tr('True Token Usage'))}">
+            <i class="fa-solid fa-chart-simple ttu-pill-icon"></i>
+            <span id="ttu-pill-stats" class="ttu-pill-stats">— —</span>
+            <i class="fa-solid fa-chevron-down ttu-pill-chevron"></i>
+        </div>
+    `);
+    pill.on('click', () => showPanel());
+    $('body').append(pill);
 }
 
 function showPanel() {
     panelVisible = true;
     document.getElementById('trueTokenUsagePanel')?.classList.remove('hidden');
+    document.getElementById('ttu-pill')?.classList.add('hidden');
     // Close any open top-bar drawer (e.g. the extensions menu) — on mobile its
-    // full-screen backdrop (z-index 4100) would otherwise bury the panel.
+    // full-screen backdrop would otherwise bury the panel.
     const openDrawers = $('.openDrawer').not('.pinnedOpen');
     if (openDrawers.length) {
         openDrawers.toggleClass('closedDrawer openDrawer');
@@ -577,6 +616,7 @@ function showPanel() {
 function hidePanel() {
     panelVisible = false;
     document.getElementById('trueTokenUsagePanel')?.classList.add('hidden');
+    document.getElementById('ttu-pill')?.classList.remove('hidden');
 }
 
 function buildPanel() {
@@ -762,6 +802,7 @@ function addSettingsDrawer() {
 
 jQuery(() => {
     buildPanel();
+    buildPill();
     addMenuButton();
     addSettingsDrawer();
 
